@@ -187,6 +187,24 @@ describe('LDProvider', () => {
     expect(mockInitialize).toHaveBeenCalledWith(clientSideID, context, options);
   });
 
+  test('does not call close on externally provided ldClient when provider unmounts', async () => {
+    options = { ...options, bootstrap: {} };
+    const closeSpy = jest.fn();
+    const externalClient = {
+      ...mockLDClient,
+      close: closeSpy,
+    } as unknown as LDClient;
+    const props: ProviderConfig = { clientSideID, ldClient: externalClient };
+    const { unmount } = render(
+      <LDProvider {...props}>
+        <App />
+      </LDProvider>,
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    unmount();
+    expect(closeSpy).not.toHaveBeenCalled();
+  });
+
   test('ldClient bootstraps with empty flags', () => {
     options = {
       bootstrap: {},
